@@ -1,0 +1,78 @@
+name: Lint
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install linters
+        run: pip install flake8 pylint
+      - name: Run flake8
+        run: flake8 python-app/ --max-line-length=120
+        continue-on-error: true
+      - name: Run pylint
+        run: pylint python-app/*.py --disable=all --enable=E
+        continue-on-error: true
+
+  lint-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install ESLint
+        run: npm install -g eslint
+      - name: Lint Node.js
+        run: eslint nodejs-app/*.js --no-eslintrc --env node --env es2020
+        continue-on-error: true
+      - name: Lint TypeScript
+        run: eslint typescript-app/*.ts --no-eslintrc --env node --env es2020 --parser-options ecmaVersion:2020
+        continue-on-error: true
+
+  lint-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      - name: Run golint
+        run: |
+          go install golang.org/x/lint/golint@latest
+          golint ./go-app/...
+        continue-on-error: true
+
+  lint-ruby:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+      - name: Install RuboCop
+        run: gem install rubocop
+      - name: Run RuboCop
+        run: rubocop ruby-app/
+        continue-on-error: true
+
+  lint-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Clippy
+        run: cd rust-app && cargo clippy
+        continue-on-error: true
